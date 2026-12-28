@@ -1,0 +1,14 @@
+# --- Secrets & signing material (never commit) ---
+.env
+.env.*
+!.env.example
+!.env.sample
+key.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.ppk
+*.secret
