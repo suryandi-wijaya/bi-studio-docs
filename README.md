@@ -9,14 +9,14 @@ editable, inspectable and transferable after the builder has left.
 
 *Screenshots use the Studio light theme.*
 
-> **One public image — single-image mode (0.2.0)**
+> **One public image — single-image mode (0.2.1)**
 >
 > `ghcr.io/suryandi-wijaya/bi-studio` — Studio **with the dashboard runtime embedded** —
-> `linux/amd64` + `linux/arm64`, tags `latest-<arch>` and `v0.2.0-<arch>`, provenance + SBOM,
+> `linux/amd64` + `linux/arm64`, tags `latest-<arch>` and `v0.2.1-<arch>`, provenance + SBOM,
 > credential-audited before and after publish.
 >
 > **No `bi-studio-runtime` image. No Docker socket. No `--profile runtime`.** Application source is
-> private. Digests and release evidence: [Release 0.2.0](#release-020).
+> private. Digests and release evidence: [Release 0.2.1](#release-021).
 
 ## Highlights
 
@@ -61,7 +61,7 @@ chmod 600 .env
 ```
 
 - On Intel/AMD64, replace `latest-arm64` with **`latest-amd64`**. To pin a release, use
-  `v0.2.0-arm64` / `v0.2.0-amd64` (or a digest from [Release 0.2.0](#release-020)).
+  `v0.2.1-arm64` / `v0.2.1-amd64` (or a digest from [Release 0.2.1](#release-021)).
 - The command generates random values straight into `.env` (mode 600) without printing them.
   There are **no default credentials** — never commit or share `.env`.
 - `BISTUDIO_ADMIN_PASSWORD` only bootstraps `admin` while no users exist. Keep `BISTUDIO_SECRET_KEY`
@@ -412,8 +412,10 @@ tickets, chat or git.**
 - **Upgrade/rollback** — set `BISTUDIO_IMAGE_TAG` to a new/previous `v<version>-<arch>` (or digest),
   `docker compose pull`, `docker compose up -d`. One image contains Studio + runtime; no separate
   runtime pull. Local runtimes stop with the recreated Studio container — restart from **Server
-  health → Runtimes** or **Launch runtime**. Data volumes survive. Take a backup first; 0.2.0 is the
-  first single-image release (0.1.0 was a legacy two-image release and is not used here).
+  health → Runtimes** or **Launch runtime**. Data volumes survive. Take a backup first. 0.2.1 is the
+  current single-image release; 0.2.0 was the first, but its registry manifests are unavailable
+  (see Release 0.2.1), so only `v0.2.1-<arch>` is a working rollback target. 0.1.0 was a legacy
+  two-image release and has been removed from GHCR.
 - **Volumes** — `bistudio-data` (SQLite control DB, dataset snapshots, uploads, refresh
   metadata); `bistudio-runtime-data` (runtime specs/snapshots + logs); `bistudio-pgdata`
   (Postgres website settings, AI form + encrypted key records). Keep `.env`/`BISTUDIO_SECRET_KEY`
@@ -442,7 +444,7 @@ tickets, chat or git.**
 - **Read-only portal** — same image with `BISTUDIO_ENV=prd` (or `test`): authenticated read-only
   reports/data; authoring, settings, runtime/upload/AI APIs return 403/redirects; runtime ports are
   not published and runtimes are not started. Use **own volumes/database and no AI env**; never
-  reuse dev volumes. No automated dev→prd content promotion in 0.2.0.
+  reuse dev volumes. No automated dev→prd content promotion in 0.2.1.
 - **Uninstall/reset** — `docker compose down` keeps volumes; `docker compose down -v` deletes the
   `bistudio-*` volumes (all data — back up first). Local runtime processes stop with the Studio
   container; there are no managed runtime containers to remove.
@@ -458,7 +460,7 @@ tickets, chat or git.**
   the image is a usable credential.
 - **Published image is credential-audited.** Release candidates and the pulled public image are
   scanned for env/key/DB files, token patterns, local secret values and secret env/labels/history; a
-  finding blocks the push. Evidence: [Release 0.2.0](#release-020).
+  finding blocks the push. Evidence: [Release 0.2.1](#release-021).
 - **AI keys are optional, encrypted and write-only** — AES-256-GCM at rest, bound to provider + base
   URL, never returned (not even last-4), never sent to runtimes; removing the key disables only AI
   features. `BISTUDIO_SECRET_KEY` is the master key; DB backup + key together can decrypt saved keys.
@@ -466,9 +468,9 @@ tickets, chat or git.**
   `BISTUDIO_SESSION_SECRET` (signs 12 h cookies; rotate to revoke all sessions),
   `BISTUDIO_POSTGRES_PASSWORD` (internal Postgres, no host port). DB connection credentials are
   encrypted at rest and never sent to runtimes; SMTP/Slack secrets are env-only, never in the DB.
-- **This repo is credential-free** — only this page and screenshots; no env, scripts, config or other
-  files; screenshots are curated (no settings/credential screens); docs are scanned against local
-  `.env` values and token/private-key patterns before publishing.
+- **This repo is credential-free** — one README, 8 light screenshots and a `.gitignore`; no env
+  files, scripts or app config; screenshots are curated (no settings/credential screens); docs are
+  scanned against local `.env` values and token/private-key patterns before publishing.
 - **Runtime isolation — read this before exposing anything** —
   - Default single-image stack: **no Docker socket**; only loopback ports published.
   - Local runtime child processes get an explicit **non-secret env allowlist** (no AI keys, admin
@@ -490,24 +492,28 @@ tickets, chat or git.**
   vendor-maintained source; no independent third-party audit claimed. Report vulnerabilities via a
   GitHub issue on `suryandi-wijaya/bi-studio-docs` **without** secrets or personal data.
 
-## Release 0.2.0
+## Release 0.2.1
 
-Published 2026-12-26 from private source commit `57b785cc86c1704f05daa038a7e8f9f1000a4059` via the
-manual **Publish GHCR (manual)** workflow:
-[run 51958668486](https://github.com/suryandi-wijaya/bi-studio/actions/runs/51958668486) — **success**.
+Published 2026-12-29 from private source commit
+`040aae844818f924d20990b88032417f1463d993` via the manual **Publish GHCR (manual)** workflow:
+[run 52556834150](https://github.com/suryandi-wijaya/bi-studio/actions/runs/52556834150) — **success**.
 
-**Single-image mode:** one image per architecture contains Studio + the embedded runtime build.
-There is no runtime image and no Docker socket in the quick start. The legacy 0.1.0 two-image release
-is superseded; `bi-studio-runtime` was **removed from GHCR** after 0.2.0 (it returns 404; only
-`bi-studio` remains public).
+**Maintenance rebuild of 0.2.0.** No feature, behaviour, data or configuration changes; the app now
+reports **0.2.1** (Server health / engine and root package metadata). Single-image mode is unchanged:
+one `bi-studio` image contains Studio + the embedded runtime; no runtime image, no Docker socket.
 
-Per-architecture tags only (no multi-arch `latest`/`v0.2.0`). `latest-<arch>` moves; `v0.2.0-<arch>`
+> **0.2.0 is unavailable — do not roll back to it.** Its child manifests were removed from GHCR on
+> 27 December 2026 during registry cleanup; the `v0.2.0-*` tags still resolve to an index, but pulls
+> fail with `MANIFEST_UNKNOWN`. Per owner decision 0.2.0 was **not restored**. Use **0.2.1** and
+> newer. The legacy 0.1.0 two-image images were also removed from GHCR.
+
+Per-architecture tags only (no multi-arch `latest`/`v0.2.1`). `latest-<arch>` moves; `v0.2.1-<arch>`
 is immutable — pin a tag/digest for rollback.
 
 | Image | Arch | Immutable tag | Moving tag | Digest |
 |---|---|---|---|---|
-| `ghcr.io/suryandi-wijaya/bi-studio` | amd64 | `v0.2.0-amd64` | `latest-amd64` | `sha256:017b9c76d95a30717a44672f02a55aaa517f6e9b8c0ef792e53e4924f852814f` |
-| `ghcr.io/suryandi-wijaya/bi-studio` | arm64 | `v0.2.0-arm64` | `latest-arm64` | `sha256:b94432e75890b510c67c0b77d4d7768cd2ebb1133ee3122513c55eab5cd32fbb` |
+| `ghcr.io/suryandi-wijaya/bi-studio` | amd64 | `v0.2.1-amd64` | `latest-amd64` | `sha256:68a58845706fed64c6b62901a65932be6af00131cc4a82dc7ebab9dd0279e613` |
+| `ghcr.io/suryandi-wijaya/bi-studio` | arm64 | `v0.2.1-arm64` | `latest-arm64` | `sha256:786958fdc2ee11af4dbe53f4fa2078c3fa1251ce0d3e38d63e9788d08e40e769` |
 
 **What the image includes:** Studio, the runtime production build (`/app/apps/runtime`), and the
 seeded sample data; provenance + SBOM attestations. Studio starts runtimes with
@@ -517,43 +523,55 @@ seeded sample data; provenance + SBOM attestations. Studio starts runtimes with
 **Gates & evidence**
 
 - **Verify:** repo credential audit · `npm audit --omit=dev` · spec-check **27/170/184** · typecheck ·
-  unit **119/119** · production build runtime+Studio · version `0.2.0` (APP_VERSION = package.json).
+  unit **119/119** · production build runtime+Studio · version **0.2.1** (APP_VERSION = package.json).
 - **Build & audit:** 2 jobs (Studio amd64 + arm64) → candidate with embedded runtime → credential
   audit **before push** → push with provenance + SBOM → `audit-image-secrets` OK for both candidates
   and the pulled amd64 image.
-- **Publish smoke:** `/api/health` `{"ok":true}` · embedded runtime build present · **no Docker
-  socket mounted** · admin login HTTP 200 · Finance runtime started **inside the Studio container** ·
-  `/healthz` on loopback `14310` → `{"ok":true,"id":"dsh_finance_margin","queries":6,"widgets":9}` ·
-  viewer HTTP 200 · stop HTTP 200 — with ephemeral random credentials.
-- **Public & anonymous:** package **public** · anonymous GHCR manifest 200 for all 4 tags ·
-  anonymous `docker pull ghcr.io/...:latest-arm64` succeeded.
-- **Published quick start verified** (arm64, fresh volumes, Compose block above): Docker pulled only
-  `bi-studio:latest-arm64` + `postgres:16-alpine`; container mounts only `/data` + `/runtime-data`
-  (no socket); `/api/health` `{"ok":true}`; login 200; **10 dashboards**; Launch Finance runtime →
-  driver `local`, `http://localhost:4310`; `/healthz` ok (`dsh_finance_margin`, 6 queries / 9
-  widgets); **Open live** `/` 200 and Studio viewer 200, both showing “Finance · Margin review”; stop
-  200; stack + volumes removed.
-- **Local single-image proof** (built from source before publish): no runtime image/socket; second
-  runtime on `4311` with direct `/` 200; `COUNT=1` pool exhaustion returned the clear `4310 and
-  4310` error; runtime `next-server` child inside the Studio container; zero
-  `bistudio.managed` runtime containers.
-- **Docs audit:** single README + 8 light screenshots only (no non-doc files); scan against actual
-  local `.env` — 4 values compared, none present; 1 text + 8 images clean.
-- **Accepted gaps:** publish smoke runs on amd64; arm64 image is built/audited and the quick start was
-  verified locally on arm64. Full Chrome E2E was not rerun for this release; unit/typecheck/build +
-  published-image runtime smoke cover the changed runtime path. Legacy `v0.1.0-<arch>` Studio tags
-  remain historical and are not compatible with this single-image quick start.
+- **Publish smoke (amd64, ephemeral random credentials):** `/api/health` `{"ok":true}` · embedded
+  runtime build present · **no Docker socket mounted** · admin login HTTP 200 · Finance runtime
+  started **inside the Studio container** · `/healthz` on loopback `14310`
+  `{"ok":true,"id":"dsh_finance_margin","queries":6,"widgets":9}` · Finance viewer HTTP 200 · stop
+  HTTP 200.
+- **Public & anonymous:** package **public** · anonymous GHCR manifests/children 200 for all 2.1
+  tags · anonymous `docker pull ghcr.io/suryandi-wijaya/bi-studio:v0.2.1-arm64` with an empty Docker
+  config succeeded.
+- **Quick start verified** (arm64, fresh volumes, image pulled from GHCR; alternate loopback ports so
+  a local dev stack was untouched): `/api/health` `{"ok":true}`; login 200; **10 dashboards**;
+  Finance runtime → driver `local`, port `4410`; `/healthz`
+  `{"ok":true,"id":"dsh_finance_margin","queries":6,"widgets":9}`; viewer 200; Open live `/` 200;
+  stop 200; stack + volumes removed.
+- **Docs audit:** one README, 8 light screenshots and a `.gitignore`; no env files, scripts or app
+  config. Scan against actual local `.env`: 4 values compared, none present; 1 text + 8 images clean;
+  link/anchor checks clean.
+- **Accepted gaps:** publish smoke runs on amd64; arm64 is built/audited and verified locally with
+  the anonymous-pulled image. Full Chrome E2E was not rerun (no application code changed since
+  0.2.0). The image audit's filename rules do not yet name `.p8`/`.ppk`/`key.properties` (PEM key
+  content is still scanned) — a later audit hardening, not a 0.2.1 change. No automated GHCR cleanup
+  guard was added; **never delete untagged image/attestation children while an index references
+  them**.
 
-**Verify a pull:** `docker buildx imagetools inspect ghcr.io/suryandi-wijaya/bi-studio:v0.2.0-arm64`;
+**Verify a pull:** `docker buildx imagetools inspect ghcr.io/suryandi-wijaya/bi-studio:v0.2.1-arm64`;
 `docker image inspect … --format '{{json .Config.Env}}'` should show only runtime basics.
 
-**Rollback:** pin the prior tag/digest before upgrading; Studio is recreated by `docker compose up
--d` (local runtimes stop with it and can be restarted from Server health → Runtimes). Never cross-pull
-architectures (`v0.2.0-arm64` ≠ `v0.2.0-amd64`).
+**Upgrade / rollback:** pin `v0.2.1-<arch>` (or its digest) before upgrading. Studio is recreated by
+`docker compose up -d`; local runtimes stop with it and can be restarted from Server health →
+Runtimes. Never cross-pull architectures (`v0.2.1-arm64` ≠ `v0.2.1-amd64`). **0.2.0 is not a
+rollback target** (unavailable, above); a bad 0.2.1 release should be replaced by a new patch, with
+`latest-*` moved deliberately.
 
-**0.2.0 includes:** single-image mode (embedded runtime, local runtime child processes, bounded
-loopback port pool, no runtime image / no Docker socket); ten SQL-authored samples across
-departments; optional Build with AI (no demo AI, inspectable traces); design layer; query layer;
-semantic context + Verified; freshness + connectors; export/digests/KPI alerts; share/embed;
-roles/custom roles/folder-scoped access; Server health + runtimes; Material 3 light/dark UI;
-credential-audited GHCR release and this handover guide.
+**0.2.1 includes** the same features as 0.2.0: single-image mode (embedded runtime, local runtime
+child processes, bounded loopback port pool, no runtime image / no Docker socket); ten SQL-authored
+samples across departments; optional Build with AI (no demo AI, inspectable traces); design layer;
+query layer; semantic context + Verified; freshness + connectors; export/digests/KPI alerts;
+share/embed; roles/custom roles/folder-scoped access; Server health + runtimes; Material 3
+light/dark UI; credential-audited GHCR release and this handover guide.
+
+### Previous release — 0.2.0 (unavailable)
+
+Published 2026-12-26 from source `57b785cc86c1704f05daa038a7e8f9f1000a4059` via
+[run 51958668486](https://github.com/suryandi-wijaya/bi-studio/actions/runs/51958668486); first
+single-image release. Its amd64 digest was
+`sha256:017b9c76d95a30717a44672f02a55aaa517f6e9b8c0ef792e53e4924f852814f` and arm64
+`sha256:b94432e75890b510c67c0b77d4d7768cd2ebb1133ee3122513c55eab5cd32fbb` — those children are
+deleted; pulls fail. It is kept as history only, not as a rollback target. The earlier 0.1.0
+two-image release (`bi-studio` + `bi-studio-runtime`) has been removed from GHCR.

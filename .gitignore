@@ -1,14 +1,22 @@
 # --- Secrets & signing material (never commit) ---
 .env
 .env.*
-!.env.example
-!.env.sample
 key.properties
 keystore.properties
 *.jks
 *.keystore
+*.p8
+*.ppk
 *.p12
 *.pfx
 *.pem
-*.ppk
+*.key
+secret.key
 *.secret
+
+# --- Local data / logs / OS noise ---
+.DS_Store
+*.log
+*.db
+*.db-*
+*.sqlite*
